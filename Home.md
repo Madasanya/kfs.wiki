@@ -6,7 +6,7 @@ KVM (for Kernel-based Virtual Machine) is a full virtualization solution for Lin
 https://linux-kvm.org/page/Main_Page  
 ## Bootloader
 ## GRUB
-grub-mkrescue --version
+``grub-mkrescue --version``
 ## Multiboot Header
 ## Linker
 ## GNU linker ld
