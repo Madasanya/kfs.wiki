@@ -13,3 +13,14 @@ https://linux-kvm.org/page/Main_Page
 ## Linker
 ## GNU linker ld
 ## Compiler (gcc/nasm)
+
+## Processor
+
+
+i386 is for extremely old CPU generation dating before Pentium.
+
+i686 is post Pentium generation.
+
+That being said, i386 marks a 'compatibility' build and should work on ANY 32bit x86 CPU. i686 may or may not use MMX, SSE and more extensions.
+
+https://superuser.com/questions/103204/whats-the-difference-between-i386-i686-etc-processors
