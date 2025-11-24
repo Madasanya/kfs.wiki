@@ -9,15 +9,34 @@ This project implements a kernel from scratch, following OS development best pra
 # Key Resources
 
 ## Primary References
-- [OSDev.org Bare Bones](https://wiki.osdev.org/Bare_Bones) - Minimal bootable kernel
+- [OSDev.org Bare Bones](https://wiki.osdev.org/Bare_Bones) - Minimal bootable kernel tutorial
+  - Cross-compiler setup for i686-elf target
+  - Multiboot header implementation
+  - Bootstrap assembly with stack setup
+  - Freestanding C environment (no stdlib)
+  - VGA text mode buffer at `0xB8000`
+  - Linker script for kernel memory layout
+  - GRUB bootloader integration
+  - QEMU testing and ISO creation
+  
 - [OSDev.org Bare Bones with NASM](https://wiki.osdev.org/Bare_Bones_with_NASM) - Boot assembly implementation
+
+- [OSDev.org Text Mode Cursor](https://wiki.osdev.org/Text_Mode_Cursor) - VGA cursor control without BIOS
+  
 - [Operating Systems: From 0 to 1](https://github.com/tuhdo/os01/blob/master/Operating_Systems_From_0_to_1.pdf) - Comprehensive OS development book
+
 - [How to Create an Operating System](https://samypesse.gitbook.io/how-to-create-an-operating-system/chapter-6) - GDT and system programming guide
 
 ## Documentation
 - [Linux Kernel printk basics](https://docs.kernel.org/core-api/printk-basics.html)
 - [Linux Kernel printk format specifiers](https://docs.kernel.org/core-api/printk-formats.html#printk-specifiers)
 - [GCC Common Function Attributes](https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html)
+
+## VGA Hardware References
+- [FreeVGA Text Mode Operations](http://www.osdever.net/FreeVGA/vga/vgatext.htm) - VGA text mode technical details
+- [FreeVGA Text Mode Cursor](http://www.osdever.net/FreeVGA/vga/textcur.htm) - Cursor manipulation guide
+- [FreeVGA CRT Controller Registers](http://www.osdever.net/FreeVGA/vga/crtcreg.htm) - CRTC register reference
+- [Wikipedia VGA Text Mode](https://en.wikipedia.org/wiki/VGA_text_mode) - Historical and technical overview
 
 # Development Environment
 
@@ -91,6 +110,22 @@ The Multiboot header makes the kernel GRUB-compatible.
 
 **Resources:** [OSDev Multiboot](https://wiki.osdev.org/Multiboot)
 
+**Multiboot Header Requirements:**
+- Must be within first 8 KiB of kernel file
+- Must be aligned to 32-bit (4-byte) boundary
+- Contains magic values: `0x1BADB002` (magic), flags, and checksum
+- Checksum = -(magic + flags)
+
+**What Multiboot Provides:**
+- Boot information structure passed to kernel
+- Memory map
+- Boot device information
+- Kernel command line
+- Loaded modules information
+- Sets up 32-bit protected mode
+- Disables interrupts initially
+- No paging enabled at boot
+
 **Verify multiboot compliance:**
 ```bash
 if grub-file --is-x86-multiboot myos.bin; then
@@ -99,6 +134,16 @@ else
   echo "the file is not multiboot"
 fi
 ```
+
+**Machine State at Kernel Entry:**
+- EAX: Contains magic value `0x2BADB002`
+- EBX: Contains physical address of Multiboot information structure
+- CS: 32-bit read/execute code segment with offset 0 and limit 0xFFFFFFFF
+- DS, ES, FS, GS, SS: 32-bit read/write data segment with offset 0 and limit 0xFFFFFFFF
+- A20 gate: Enabled
+- CR0: Bit 31 (PG) cleared, Bit 0 (PE) set
+- EFLAGS: Bit 17 (VM) cleared, Bit 9 (IF) cleared (interrupts disabled)
+- ESP: Kernel must create own stack
 
 ## Linker Script
 
@@ -136,7 +181,51 @@ Written in NASM assembly, sets up initial environment and calls kernel main func
 ### Screen Driver
 VGA text mode driver for display output.
 
-**Cursor Control:** [OSDev Text Mode Cursor](https://wiki.osdev.org/Text_Mode_Cursor) - Hardware cursor positioning and configuration
+**VGA Text Mode Overview:**
+- VGA text mode introduced in 1987 with IBM PS/2 computers
+- Standard 80×25 characters with 16-color palette
+- Each character represented by 2 bytes (character + attribute byte)
+- Text buffer located at physical memory address `0xB8000`
+- Character size: 8×16 pixels (9×16 for 80-column modes)
+
+**Text Buffer Structure:**
+```
+Offset 0: Character code (ASCII/extended ASCII)
+Offset 1: Attribute byte (4-bit background, 4-bit foreground color)
+```
+
+**Attribute Byte Format:**
+```
+Bit 7:   Blink (or background intensity)
+Bit 6-4: Background color (RGB)
+Bit 3:   Foreground intensity
+Bit 2-0: Foreground color (RGB)
+```
+
+**Cursor Control:**
+The VGA hardware cursor is controlled via CRT Controller (CRTC) registers accessed through ports `0x3D4` (index) and `0x3D5` (data):
+
+**Cursor Position Registers:**
+- Index `0x0E`: Cursor Location High (bits 15-8)
+- Index `0x0F`: Cursor Location Low (bits 7-0)
+- Position = Y * VGA_WIDTH + X
+
+**Cursor Shape Registers:**
+- Index `0x0A`: Cursor Start (bits 4-0 = start scanline, bit 5 = disable cursor)
+- Index `0x0B`: Cursor End (bits 4-0 = end scanline)
+- Scanlines range from 0 (top) to Maximum Scan Line (usually 15)
+
+**Cursor Features:**
+- Blink rate: Fixed at ~1.875 blinks/sec (16 vertical frames at 60Hz)
+- Color: Derived from foreground color of character at cursor position
+- Shape: Rectangle spanning full character width, configurable height
+- Can be disabled by setting bit 5 of Cursor Start register to 1
+
+**Resources:**
+- [OSDev Text Mode Cursor](https://wiki.osdev.org/Text_Mode_Cursor) - Hardware cursor positioning and configuration
+- [FreeVGA Text Mode Cursor](http://www.osdever.net/FreeVGA/vga/textcur.htm) - Detailed cursor manipulation guide
+- [VGA CRT Controller Registers](http://www.osdever.net/FreeVGA/vga/crtcreg.htm) - Complete register documentation
+- [Wikipedia VGA Text Mode](https://en.wikipedia.org/wiki/VGA_text_mode) - Comprehensive VGA text mode reference
 
 ### Keyboard Driver
 PS/2 keyboard controller implementation.
@@ -172,6 +261,37 @@ Kernel print function inspired by Linux kernel's printk.
 ### Color Management
 VGA color attribute handling for text display.
 
+**16-Color Palette:**
+```
+0 = Black           8 = Dark Grey
+1 = Blue            9 = Light Blue
+2 = Green          10 = Light Green
+3 = Cyan           11 = Light Cyan
+4 = Red            12 = Light Red
+5 = Magenta        13 = Light Magenta
+6 = Brown          14 = Yellow (Light Brown)
+7 = Light Grey     15 = White
+```
+
+**Creating VGA Attribute Byte:**
+```c
+uint8_t vga_entry_color(uint8_t fg, uint8_t bg) {
+    return fg | (bg << 4);
+}
+
+uint16_t vga_entry(unsigned char ch, uint8_t color) {
+    return (uint16_t)ch | ((uint16_t)color << 8);
+}
+```
+
+**Memory Layout Example:**
+```
+Address 0xB8000: 'H'  (character)
+Address 0xB8001: 0x0F (white on black)
+Address 0xB8002: 'i'  (character)
+Address 0xB8003: 0x0F (white on black)
+```
+
 **VGA Color Reference:** [Color Tables](https://www.gaijin.at/en/infos/color-tables) - Complete VGA color codes and attributes
 
 # GCC Attributes Used
@@ -204,3 +324,70 @@ VGA color attribute handling for text display.
   ]
 }
 ```
+
+# Common Issues & Troubleshooting
+
+## Multiboot Errors
+
+**"Error 13: Invalid or unsupported executable format"**
+- Multiboot header may be missing or not in first 8 KiB
+- Header not aligned to 4-byte boundary
+- Using ELF object file instead of executable (unresolved symbols)
+- Wrong executable format (e.g., PE without AOUT kludge)
+- Use `grub-file --is-x86-multiboot myos.bin` to verify
+- Check with `objdump -h myos.bin` to see section layout
+
+**"Boot failed: Could not read from CD-ROM (code 0009)"**
+- On EFI systems, may need PC-BIOS GRUB binaries
+- Ubuntu/Debian: `apt-get install grub-pc-bin`
+- Creates hybrid ISO that works in QEMU and real hardware
+
+## Cross-Compiler Issues
+
+**Why you NEED a cross-compiler:**
+- Your system's GCC produces programs for your OS (Linux, Windows, etc.)
+- Your kernel is NOT Linux - it has different conventions
+- Without cross-compiler: Unpredictable failures and bugs
+- Target should be `i686-elf` for 32-bit x86 kernel
+
+**x86_64 vs i686:**
+- GRUB can only load 32-bit multiboot kernels
+- Don't use x86_64-elf cross-compiler for first OS project
+- Start with 32-bit i686 kernel first
+
+## Stack Alignment
+
+**System V ABI requirement:**
+- Stack must be 16-byte aligned
+- Compiler assumes proper alignment
+- Failure to align = undefined behavior
+- Boot assembly must set up properly aligned stack
+
+## Linking
+
+**Always link with libgcc:**
+- `-lgcc` flag required
+- Provides runtime routines compiler depends on
+- Omitting it will cause problems later
+- Never link with system libraries (`-nostdlib` flag)
+
+**Linker flags:**
+```bash
+-T linker.ld     # Custom linker script
+-ffreestanding   # Freestanding environment
+-nostdlib        # No standard libraries
+-lgcc           # Link libgcc
+```
+
+## Memory Layout
+
+**Kernel load address:**
+- Historically: 1M (0x100000)
+- Modern recommendation: 2M (0x200000) - safer for UEFI
+- Multiboot2 supports relocatable kernels
+- Virtual memory not enabled at boot
+
+**Section alignment:**
+- Align sections to 4K pages
+- Important for future paging implementation
+- Specified in linker script with `ALIGN(4K)`
