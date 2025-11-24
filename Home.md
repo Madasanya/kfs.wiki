@@ -26,7 +26,9 @@ This project implements a kernel from scratch, following OS development best pra
 ### GCC Cross-Compiler
 Building a cross-compiler prevents using host system libraries and ensures proper freestanding environment.
 
-**Guide:** [OSDev GCC Cross-Compiler](https://wiki.osdev.org/GCC_Cross-Compiler)
+**Resources:**
+- [OSDev GCC Cross-Compiler](https://wiki.osdev.org/GCC_Cross-Compiler)
+- [Linux from scratch GCC Cross-Compiler](https://www.linuxfromscratch.org/lfs/view/stable/chapter05/gcc-pass1.html)
 
 **Key compiler flags for OS development:**
 ```bash
@@ -71,7 +73,7 @@ That being said, **i386 marks a 'compatibility' build and should work on ANY 32b
 
 GRUB (GRand Unified Bootloader) loads our kernel and passes control to it.
 
-**Documentation:** [OSDev GRUB Guide](https://wiki.osdev.org/GRUB)
+**Resources:** [OSDev GRUB Guide](https://wiki.osdev.org/GRUB)
 
 **Version check:**
 ```bash
@@ -87,7 +89,7 @@ grub-mkrescue -o bootdisk.img iso/
 
 The Multiboot header makes the kernel GRUB-compatible.
 
-**Specification:** [OSDev Multiboot](https://wiki.osdev.org/Multiboot)
+**Resources:** [OSDev Multiboot](https://wiki.osdev.org/Multiboot)
 
 **Verify multiboot compliance:**
 ```bash
@@ -139,14 +141,14 @@ VGA text mode driver for display output.
 ### Keyboard Driver
 PS/2 keyboard controller implementation.
 
-**Reference:** [OSDev PS/2 Controller](https://wiki.osdev.org/I8042_PS/2_Controller)
+**Resources:** [OSDev PS/2 Controller](https://wiki.osdev.org/I8042_PS/2_Controller)
 
 ### I/O Operations
 Port I/O operations in assembly for hardware communication.
 
 **Key operations:** `inb`, `outb`, `io_wait`
 
-**Reference:** [OSDev Inline Assembly Examples](https://wiki.osdev.org/Inline_Assembly/Examples) - Port I/O and assembly integration
+**Resources:** [OSDev Inline Assembly Examples](https://wiki.osdev.org/Inline_Assembly/Examples) - Port I/O and assembly integration
 
 ## Utility Functions
 
