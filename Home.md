@@ -201,13 +201,6 @@ String manipulation functions for freestanding environment.
 
 [Full GCC Attributes Documentation](https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html)
 
-# Build System
-
-Build orchestration handled via `Makefile` with scripts for:
-- Cross-compiler building (`build_gcc_cross_compiler.sh`)
-- Cross-assembler building (`build_nasm_cross_assembler.sh`)
-- Image creation (`create_img.sh`)
-
 # IDE Configuration
 
 ## VS Code C/C++ IntelliSense
