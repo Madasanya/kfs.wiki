@@ -71,6 +71,8 @@ That being said, **i386 marks a 'compatibility' build and should work on ANY 32b
 
 GRUB (GRand Unified Bootloader) loads our kernel and passes control to it.
 
+**Documentation:** [OSDev GRUB Guide](https://wiki.osdev.org/GRUB)
+
 **Version check:**
 ```bash
 grub-mkrescue --version
@@ -84,6 +86,8 @@ grub-mkrescue -o bootdisk.img iso/
 ## Multiboot Specification
 
 The Multiboot header makes the kernel GRUB-compatible.
+
+**Specification:** [OSDev Multiboot](https://wiki.osdev.org/Multiboot)
 
 **Verify multiboot compliance:**
 ```bash
@@ -141,6 +145,8 @@ Main kernel initialization with includes:
 ### Screen Driver
 VGA text mode driver for display output.
 
+**Cursor Control:** [OSDev Text Mode Cursor](https://wiki.osdev.org/Text_Mode_Cursor) - Hardware cursor positioning and configuration
+
 ### Keyboard Driver
 PS/2 keyboard controller implementation.
 
@@ -148,6 +154,10 @@ PS/2 keyboard controller implementation.
 
 ### I/O Operations
 Port I/O operations in assembly for hardware communication.
+
+**Key operations:** `inb`, `outb`, `io_wait`
+
+**Reference:** [OSDev Inline Assembly Examples](https://wiki.osdev.org/Inline_Assembly/Examples) - Port I/O and assembly integration
 
 ## Utility Functions
 
