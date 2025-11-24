@@ -45,8 +45,32 @@ This project implements a kernel from scratch, following OS development best pra
 ### GCC Cross-Compiler
 Building a cross-compiler prevents using host system libraries and ensures proper freestanding environment.
 
+**Why Cross-Compilers Are Necessary:**
+- Your system's GCC produces executables for your host OS (Linux, Windows, etc.)
+- Your kernel is NOT your host OS - it needs different conventions
+- Without a cross-compiler: linking against wrong libraries, wrong startup code, unpredictable failures
+- Host compiler assumes hosted environment (with libc, OS services)
+- Cross-compiler provides freestanding environment (no assumptions about OS)
+
+**Target Platform:**
+- **i686-elf** - Generic 32-bit x86 target (recommended for beginners)
+- **x86_64-elf** - 64-bit x86 target (advanced, GRUB multiboot v1 only supports 32-bit)
+- Target triplet format: `<architecture>-<vendor>-<os>` or `<architecture>-<os>`
+
+**Build Process Overview:**
+1. Build Binutils (assembler, linker, other tools)
+2. Build GCC (compiler with libgcc support)
+3. Optionally build GDB (debugger)
+
+**Key Dependencies:**
+- GMP (arbitrary precision arithmetic)
+- MPFR (multiple-precision floating-point computations)
+- MPC (complex number library)
+- Texinfo (documentation system)
+- Bison & Flex (parser generators)
+
 **Resources:**
-- [OSDev GCC Cross-Compiler](https://wiki.osdev.org/GCC_Cross-Compiler)
+- [OSDev GCC Cross-Compiler](https://wiki.osdev.org/GCC_Cross-Compiler) - Complete build tutorial
 - [Linux from scratch GCC Cross-Compiler](https://www.linuxfromscratch.org/lfs/view/stable/chapter05/gcc-pass1.html)
 
 **Key compiler flags for OS development:**
@@ -71,9 +95,18 @@ Building a cross-compiler prevents using host system libraries and ensures prope
 ### NASM Cross-Assembler
 **Assembly syntax:** NASM (Netwide Assembler) for i386
 
+**NASM Features:**
+- Intel syntax (more readable than AT&T syntax)
+- Powerful macro system
+- Multiple output formats (bin, elf, coff, etc.)
+- Active development and extensive documentation
+
 **Resources:**
 - [NASM Documentation PDF](https://issc.uj.ac.za/assembler/NASM.pdf)
-- [NASM Appendix](https://www.nasm.us/doc/nasmad.html)
+- [NASM Appendix](https://www.nasm.us/doc/nasmad.html) - Complete reference
+- [NASM Official Website](https://www.nasm.us/)
+- [NASM Releases](https://www.nasm.us/pub/nasm/releasebuilds/)
+- [OSDev Bare Bones with NASM](https://wiki.osdev.org/Bare_Bones_with_NASM)
 
 ## Processor Architecture
 
@@ -88,11 +121,47 @@ That being said, **i386 marks a 'compatibility' build and should work on ANY 32b
 
 # Boot Process
 
+## What is a Bootloader?
+
+A bootloader is a program that loads a more complex kernel into memory. It bridges the gap between the BIOS/UEFI and your operating system.
+
+**Bootloader Responsibilities:**
+1. **Load the kernel** - Bring kernel and required files into memory
+2. **Provide information** - Pass memory maps, boot device info, command line to kernel
+3. **Set up environment** - Enable A20 line, load GDT, switch to protected mode
+4. **Transfer control** - Jump to kernel entry point
+
+**Common Bootloader Designs:**
+- **Single Stage** - One file loaded entirely by BIOS (limited to 512 bytes)
+- **Two Stage** - Small first stage loads larger second stage (GRUB approach)
+- **Chainloading** - One bootloader loads another (for multi-OS setups)
+
+**Resources:**
+- [OSDev Bootloader](https://wiki.osdev.org/Bootloader) - Bootloader theory and design
+- [OSDev Introduction](https://wiki.osdev.org/Introduction) - OS development fundamentals
+
 ## Bootloader: GRUB
 
 GRUB (GRand Unified Bootloader) loads our kernel and passes control to it.
 
-**Resources:** [OSDev GRUB Guide](https://wiki.osdev.org/GRUB)
+**GRUB Overview:**
+- Reference implementation of Multiboot Specification
+- Supports multiple operating systems (multi-booting)
+- Can boot kernels from various filesystems (FAT, ext2/3/4, etc.)
+- Provides scripting support and GUI menu
+- Available as GRUB Legacy (0.97) and GRUB 2 (current version)
+
+**Resources:** 
+- [OSDev GRUB Guide](https://wiki.osdev.org/GRUB)
+- [GNU GRUB Homepage](https://www.gnu.org/software/grub/)
+- [Wikipedia GNU GRUB](https://en.wikipedia.org/wiki/GNU_GRUB)
+
+**GRUB 2 Boot Process (BIOS):**
+1. **boot.img** (Stage 1) - Written to MBR (first 440 bytes)
+2. **core.img** (Stage 1.5) - Stored in empty sectors between MBR and first partition
+   - Contains filesystem drivers
+   - Can load modules from any known location
+3. **normal.mod** (Stage 2) - Loads from /boot/grub/ and displays menu
 
 **Version check:**
 ```bash
@@ -103,6 +172,8 @@ grub-mkrescue --version
 ```bash
 grub-mkrescue -o bootdisk.img iso/
 ```
+
+**Important:** grub-mkrescue requires xorriso version 0.5.6 or higher to create ISO images.
 
 ## Multiboot Specification
 
