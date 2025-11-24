@@ -129,17 +129,6 @@ KVM is a full virtualization solution for Linux on x86 hardware containing virtu
 ## Boot Assembly (`boot.asm`)
 Written in NASM assembly, sets up initial environment and calls kernel main function.
 
-## Kernel Entry (`kernel.c`)
-Main kernel initialization with includes:
-```c
-#include "screen.h"
-#include "history.h"
-#include "errlog.h"
-#include "start.h"
-#include "colors.h"
-#include "io.h"
-```
-
 ## Drivers
 
 ### Screen Driver
@@ -182,15 +171,6 @@ Kernel print function inspired by Linux kernel's printk.
 VGA color attribute handling for text display.
 
 **VGA Color Reference:** [Color Tables](https://www.gaijin.at/en/infos/color-tables) - Complete VGA color codes and attributes
-
-### Error Logging
-Kernel error tracking and reporting.
-
-### History
-Command/input history management.
-
-### String Utilities
-String manipulation functions for freestanding environment.
 
 # GCC Attributes Used
 
