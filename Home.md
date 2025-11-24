@@ -53,7 +53,7 @@ Building a cross-compiler prevents using host system libraries and ensures prope
 - Cross-compiler provides freestanding environment (no assumptions about OS)
 
 **Target Platform:**
-- **i686-elf** - Generic 32-bit x86 target (recommended for beginners)
+- **i386-elf** - Generic 32-bit x86 target (recommended for beginners)
 - **x86_64-elf** - 64-bit x86 target (advanced, GRUB multiboot v1 only supports 32-bit)
 - Target triplet format: `<architecture>-<vendor>-<os>` or `<architecture>-<os>`
 
