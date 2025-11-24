@@ -45,12 +45,12 @@ This project implements a kernel from scratch, following OS development best pra
 ### GCC Cross-Compiler
 Building a cross-compiler prevents using host system libraries and ensures proper freestanding environment.
 
-**Why Cross-Compilers Are Necessary:**
-- Your system's GCC produces executables for your host OS (Linux, Windows, etc.)
-- Your kernel is NOT your host OS - it needs different conventions
-- Without a cross-compiler: linking against wrong libraries, wrong startup code, unpredictable failures
-- Host compiler assumes hosted environment (with libc, OS services)
-- Cross-compiler provides freestanding environment (no assumptions about OS)
+**Why a Cross-Compiler Is Necessary:**
+- A regular GCC builds programs for the host system, meaning the output binaries follow the conventions and ABI of your current OS (Linux, Windows, etc.)
+- The kernel you're building does not follow the host OS’s conventions, so a host-targeted compiler will generate binaries incompatible with your kernel environment
+- Using the host compiler risks linking against the host system’s libraries and startup code, which are meant for normal user programs, not for a standalone kernel
+- Host compilers assume a “hosted” environment with an operating system and libc available, but kernels must run in a freestanding environment without those assumptions
+- A proper cross-compiler explicitly targets a freestanding environment, ensuring the correct ABI, no unwanted dependencies, and predictable kernel-safe output
 
 **Target Platform:**
 - **i386-elf** - Generic 32-bit x86 target (recommended for beginners)
@@ -76,20 +76,20 @@ Building a cross-compiler prevents using host system libraries and ensures prope
 **Key compiler flags for OS development:**
 ```bash
 # Compilation flags
--std=gnu99          # C99 standard with GNU extensions
--ffreestanding      # Freestanding environment (no stdlib)
--O2                 # Optimization level 2
--Wall -Wextra       # All warnings
--fno-builtin        # Don't treat standard functions as built-ins
+-std=gnu99           # C99 standard with GNU extensions
+-ffreestanding       # Freestanding environment (no stdlib)
+-O2                  # Optimization level 2
+-Wall -Wextra        # All warnings
+-fno-builtin         # Don't treat standard functions as built-ins
 -fno-stack-protector # Disable stack protection (kernel manages its own)
 
 # Linking flags
--T linker.ld        # Use custom linker script
+-T linker.ld         # Use custom linker script
 -ffreestanding
 -O2
--nostdlib           # Don't use standard system startup files or libraries
--nodefaultlibs      # Don't use standard system libraries
--lgcc               # Link against libgcc
+-nostdlib            # Don't use standard system startup files or libraries
+-nodefaultlibs       # Don't use standard system libraries
+-lgcc                # Link against libgcc
 ```
 
 ### NASM Cross-Assembler
